@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+panel/package-lock.json
+*.aux
+*.log
+*.toc
+*.out
+*.xdv
+.env
+config.py

@@ -1,0 +1,586 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor,graphicx,tikz,pgfplots,booktabs,tabularx,enumitem,array,float,caption}
+\usepackage[european,siunitx]{circuitikz}
+\usepackage{fancyhdr,titlesec,amsmath,amssymb,eso-pic}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shadows,calc,decorations.pathmorphing,fadings}
+
+\definecolor{morado}{HTML}{5B21B6}
+\definecolor{moradoclaro}{HTML}{EDE7FB}
+\definecolor{sol}{HTML}{F59E0B}
+\definecolor{solclaro}{HTML}{FDE68A}
+\definecolor{rosa}{HTML}{DB2777}
+\definecolor{gris}{HTML}{6B7280}
+\definecolor{tinta}{HTML}{1F2937}
+\definecolor{cielo1}{HTML}{1E1B4B}
+\definecolor{cielo2}{HTML}{7C3AED}
+\definecolor{cielo3}{HTML}{FB923C}
+
+\color{tinta}
+\captionsetup{font={small,sf},labelfont={bf,color=morado},labelsep=period}
+\addto\captionsspanish{\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabla}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{morado}}{\thesection}{0.8em}{}[{\color{morado!25}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{tinta}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\setlist{itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{label={\color{morado}\small$\blacktriangleright$}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{gris}Solarsys · guía para entender el sistema}
+\fancyhead[R]{\sffamily\small\color{gris}Proyecto FASBIT}
+\fancyfoot[C]{\sffamily\small\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{morado!25}\hrule width\headwidth height\headrulewidth}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\caja}[2]{%
+  \par\smallskip\noindent\begin{tikzpicture}
+  \node[fill=moradoclaro,rounded corners=6pt,inner sep=10pt,text width=\dimexpr\linewidth-20pt\relax,font=\small]{\textbf{\color{morado}#1}\\[2pt]#2};
+  \end{tikzpicture}\par\smallskip}
+
+\newcommand{\ejemplo}[1]{%
+  \par\smallskip\noindent\begin{tikzpicture}
+  \node[fill=sol!12,draw=sol!60,rounded corners=6pt,inner sep=10pt,text width=\dimexpr\linewidth-20pt\relax,font=\small]{\textbf{\color{sol!70!black}Para entenderlo:} #1};
+  \end{tikzpicture}\par\smallskip}
+\newcommand{\enfrase}[1]{%
+  \par\smallskip\noindent\begin{tikzpicture}
+  \node[fill=moradoclaro,rounded corners=6pt,inner sep=10pt,text width=\dimexpr\linewidth-20pt\relax,font=\small]{\textbf{\color{morado}Si te preguntan, dilo así:} «#1»};
+  \end{tikzpicture}\par\smallskip}
+\newcommand{\termino}[1]{\textbf{\color{morado}#1}}
+% Pon \nombrestrue para mostrar los nombres del equipo en la portada.
+\newif\ifnombres
+\nombresfalse
+\begin{document}
+
+%================ PORTADA ================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \shade[top color=cielo1,bottom color=cielo2]
+    (current page.north west) rectangle (current page.south east);
+  % iconos de fondo: sol, foco, engrane, nube
+  \coordinate (S) at ($(current page.north east)+(-4.2,-5.0)$);
+  \foreach \a in {0,20,...,340}
+    \draw[solclaro,opacity=0.35,line width=2pt,line cap=round] ($(S)+(\a:1.7)$) -- ($(S)+(\a:2.6)$);
+  \shade[inner color=solclaro,outer color=sol] (S) circle (1.4);
+  % libro abierto
+  \begin{scope}[shift={($(current page.south)+(0,7.4)$)},scale=1.6]
+    \fill[white,opacity=0.95] (0,0) .. controls (-1.2,0.35) and (-2.4,0.3) .. (-3,0.1) -- (-3,2.6) .. controls (-2.4,2.8) and (-1.2,2.85) .. (0,2.5) -- cycle;
+    \fill[white,opacity=0.85] (0,0) .. controls (1.2,0.35) and (2.4,0.3) .. (3,0.1) -- (3,2.6) .. controls (2.4,2.8) and (1.2,2.85) .. (0,2.5) -- cycle;
+    \foreach \y in {0.7,1.0,...,2.2} {
+      \draw[morado!40,line width=1.4pt,line cap=round] (-2.6,\y+0.05) -- (-0.4,\y+0.1);
+    }
+    % en la pagina derecha: mini secador + sol
+    \draw[morado,line width=1.4pt] (0.6,0.6) -- (0.6,1.6) -- (2.5,2.1) -- (2.5,0.6) -- cycle;
+    \foreach \y in {0.9,1.25} \draw[sol,line width=1.4pt] (0.8,\y) -- (2.3,\y);
+    \fill[sol] (1.2,2.3) circle (0.18);
+    \draw[gris!60,line width=1pt] (0,0) -- (0,2.5);
+  \end{scope}
+  \node[anchor=north west,text=white,font=\sffamily] at ($(current page.north west)+(2.3,-2.6)$)
+    {\begin{minipage}{13cm}
+      {\large\bfseries\color{solclaro} PROYECTO FASBIT · SOLARSYS}\\[0.6cm]
+      {\fontsize{34}{40}\selectfont\bfseries Guía para entender\\[0.15cm] el sistema y el reporte}\\[0.6cm]
+      {\large Explicada sin lenguaje técnico, con ejemplos\\de la vida diaria y respuestas a las preguntas\\que nos pueden hacer}
+     \end{minipage}};
+  \node[anchor=south west,text=white,font=\sffamily] at ($(current page.south west)+(2.3,1.6)$)
+    {\begin{minipage}{12cm}
+      {\small\color{white!70}EQUIPO}\\[0.1cm]
+      \ifnombres
+      Ángel Abelardo Ruiz Muñoz\\
+      Jose Jaime Ruiz López\\
+      Kevin Jair Ruiz García\\
+      Juan Isael Gracida Cabrera\\
+      Cristhian Ramon Ramos Lopez\\[0.2cm]
+      \else Equipo del proyecto FASBIT\\[0.2cm]\fi
+      {\color{white!70}16 de diciembre de 2026}
+     \end{minipage}};
+\end{tikzpicture}
+\end{titlepage}
+
+%================ CÓMO USAR ================
+\section*{Cómo usar esta guía}
+Este documento acompaña al \emph{Reporte del trabajo realizado}. El reporte dice \emph{qué} se hizo; esta guía explica \emph{qué significa}, con palabras sencillas, para que cualquiera del equipo pueda explicarlo y contestar preguntas.
+
+\begin{itemize}
+  \item Las cajas \textbf{\color{sol!70!black}amarillas} traen un ejemplo de la vida diaria.
+  \item Las cajas \textbf{\color{morado}moradas} traen una frase corta para decir si te preguntan.
+  \item Al final hay un \textbf{glosario} con todas las palabras raras, en orden alfabético, y una lista de \textbf{preguntas que nos pueden hacer}, con su respuesta.
+\end{itemize}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+%================ 1 ================
+\section{El sistema en un minuto}
+Un \termino{secador solar} es como un pequeño invernadero: el sol calienta el aire de adentro y ese aire caliente le saca el agua a la fruta que está en charolas. El problema es que el aire, al cargarse de humedad, deja de secar; hay que \emph{cambiarlo} con un ventilador. Pero si ventilamos de más, enfriamos la fruta y secamos más lento.
+
+\textbf{Solarsys} es el sistema que \emph{mide} lo que pasa dentro de los secadores y \emph{decide} cómo mover el aire, para que la fruta se seque bien y rápido. Además guarda todo y lo muestra en una página web.
+
+\ejemplo{Piensa en un \textbf{coche moderno}. Tiene sensores (temperatura del motor, velocidad), una computadora que decide (cuándo prender el ventilador del radiador), y un tablero que te muestra todo. Solarsys es lo mismo para el secador: sensores, una computadita que decide, y un tablero en internet.}
+
+\enfrase{Solarsys mide la temperatura dentro de los secadores solares y controla el ventilador para sacar la humedad sin enfriar la fruta. Todo se ve y se controla desde una página web.}
+
+\subsection*{¿Qué se hizo en esta etapa?}
+Antes había \textbf{un} secador con un ventilador que solo podía estar \emph{prendido o apagado}. En esta etapa:
+\begin{enumerate}[label=\textbf{\color{morado}\arabic*.}]
+  \item El sistema ahora maneja \textbf{dos secadores} a la vez, sin mezclar sus datos.
+  \item El \textbf{secador-2} tiene un ventilador de \textbf{velocidad variable}: gira más rápido cuando hace más calor.
+  \item La \textbf{página web} muestra y controla ese ventilador, y calcula qué tan bien está controlando.
+  \item Se revisó la \textbf{seguridad} y se publicó todo en internet (\textsf{un dominio propio}).
+\end{enumerate}
+
+%================ 2 ================
+\section{Las piezas del sistema}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  pieza/.style={draw=morado!50,rounded corners=8pt,fill=white,minimum width=3.6cm,minimum height=2.7cm,align=center,inner sep=4pt},
+  flecha/.style={morado!70,line width=1.2pt,-{Stealth[length=7pt]}}]
+  % sonda
+  \node[pieza] (a) at (0,0) {};
+  \begin{scope}[shift={(0,0.35)}]
+    \draw[gris,line width=1.2pt] (-0.9,0.1) .. controls (-0.5,0.5) and (-0.2,-0.2) .. (0.2,0.15);
+    \fill[gris!80] (0.2,0.0) rectangle (0.75,0.3);
+    \draw[rosa,line width=1.6pt] (0.47,0.3) -- (0.47,0.6);
+  \end{scope}
+  \node[font=\sffamily\small\bfseries] at (0,-0.55) {Sondas};
+  \node[font=\sffamily\scriptsize,text=gris] at (0,-0.95) {miden la temperatura};
+  % placa
+  \node[pieza] (b) at (4.9,0) {};
+  \begin{scope}[shift={(4.9,0.4)}]
+    \fill[morado!80] (-0.6,-0.35) rectangle (0.6,0.35);
+    \foreach \x in {-0.45,-0.25,...,0.5} {\draw[gris,line width=1pt] (\x,0.35) -- (\x,0.5); \draw[gris,line width=1pt] (\x,-0.35) -- (\x,-0.5);}
+    \node[white,font=\sffamily\tiny\bfseries] at (0,0) {ESP32};
+  \end{scope}
+  \node[font=\sffamily\small\bfseries] at (4.9,-0.55) {Placa};
+  \node[font=\sffamily\scriptsize,text=gris] at (4.9,-0.95) {el «cerebro»};
+  % ventilador
+  \node[pieza] (c) at (9.8,0) {};
+  \begin{scope}[shift={(9.8,0.4)}]
+    \draw[gris,line width=1pt] (0,0) circle (0.5);
+    \foreach \ang in {0,120,240}
+      \fill[rosa!80,rotate=\ang] (0,0) .. controls (0.18,0.15) and (0.38,0.25) .. (0.42,0.03) .. controls (0.33,-0.1) and (0.14,-0.08) .. (0,0);
+    \fill[gris] (0,0) circle (0.06);
+  \end{scope}
+  \node[font=\sffamily\small\bfseries] at (9.8,-0.55) {Ventilador};
+  \node[font=\sffamily\scriptsize,text=gris] at (9.8,-0.95) {mueve el aire};
+  % servidor
+  \node[pieza] (d) at (4.9,-3.6) {};
+  \begin{scope}[shift={(4.9,-3.25)}]
+    \foreach \y in {-0.3,0,0.3} {\fill[gris!70] (-0.55,\y-0.12) rectangle (0.55,\y+0.12); \fill[green!60!black] (0.38,\y) circle (0.04);}
+  \end{scope}
+  \node[font=\sffamily\small\bfseries] at (4.9,-4.15) {Servidor};
+  \node[font=\sffamily\scriptsize,text=gris,align=center] at (4.9,-4.55) {guarda todos los datos};
+  % panel web
+  \node[pieza] (e) at (9.8,-3.6) {};
+  \begin{scope}[shift={(9.8,-3.25)}]
+    \draw[gris,line width=1pt,rounded corners=2pt] (-0.65,-0.4) rectangle (0.65,0.4);
+    \draw[morado,line width=1.2pt] (-0.5,-0.25) -- (-0.2,0) -- (0.05,-0.12) -- (0.45,0.25);
+    \draw[gris,line width=1pt] (-0.25,-0.55) -- (0.25,-0.55);
+  \end{scope}
+  \node[font=\sffamily\small\bfseries] at (9.8,-4.15) {Página web};
+  \node[font=\sffamily\scriptsize,text=gris,align=center] at (9.8,-4.55) {para ver y mandar};
+  % davis
+  \node[pieza] (f) at (0,-3.6) {};
+  \begin{scope}[shift={(0,-3.25)}]
+    \draw[gris,line width=1.2pt] (0,-0.5) -- (0,0.35);
+    \draw[gris,line width=1pt] (-0.45,0.35) -- (0.45,0.35);
+    \foreach \x in {-0.45,0,0.45} \fill[sol] (\x,0.35) circle (0.09);
+    \fill[gris!60] (-0.25,-0.2) rectangle (0.25,0.05);
+  \end{scope}
+  \node[font=\sffamily\small\bfseries] at (0,-4.15) {Estación Davis};
+  \node[font=\sffamily\scriptsize,text=gris,align=center] at (0,-4.55) {mide el clima de afuera};
+  \draw[flecha] (a) -- (b);
+  \draw[flecha] (b) -- (c);
+  \draw[flecha,{Stealth[length=7pt]}-{Stealth[length=7pt]}] (b) -- (d) node[midway,right,font=\sffamily\scriptsize,text=gris]{Wi-Fi, cada 10\,s};
+  \draw[flecha,{Stealth[length=7pt]}-{Stealth[length=7pt]}] (d) -- (e) node[midway,above,font=\sffamily\scriptsize,text=gris]{internet};
+  \draw[flecha] (f) -- (d) node[midway,above,font=\sffamily\scriptsize,text=gris]{clima};
+\end{tikzpicture}
+\caption{Las seis piezas principales de Solarsys y cómo se conectan.}
+\end{figure}
+
+\subsection{Las sondas (sensores de temperatura)}
+Son como \textbf{termómetros digitales} con cable. Cada secador tiene tres: \textbf{TH1} afuera, donde entra el aire; \textbf{TH2} en la charola de abajo, y \textbf{TH3} en la charola de arriba. El modelo se llama \textbf{DS18B20}.
+
+En el secador-2, la sonda \textbf{TH2} es la «de control»: es la que el ventilador obedece.
+
+\ejemplo{Como el termómetro de un horno: TH2 es el que mira la cocinera para decidir si sube o baja el fuego. TH1 y TH3 son termómetros extra para comparar.}
+
+\subsection{La placa (el cerebro)}
+Es una computadora del tamaño de una tarjeta, llamada \textbf{ESP32-S3}. Lee las sondas, decide qué tan rápido debe ir el ventilador, y manda los datos por Wi-Fi. Cada placa tiene un programa adentro, el \termino{firmware}, escrito en \textbf{MicroPython} (una versión pequeña del lenguaje Python). La versión de ahora es la \textbf{1.8.0}.
+
+\ejemplo{Es como el cerebro de una lavadora: no necesita que le digas cada paso; ya trae su programa y lo sigue sola. Si se va el internet, \textbf{la placa sigue controlando el ventilador por su cuenta} y guarda las lecturas para mandarlas después.}
+
+\subsection{El ventilador y su «llave electrónica»}
+La placa es muy débil para mover un ventilador de 12\,V directamente: solo da 3,3\,V y muy poca corriente. Por eso usa un \termino{MOSFET} (modelo IRLZ44N): una \textbf{llave electrónica} que la placa abre y cierra con una señal pequeña, y que deja pasar la corriente fuerte de la fuente de 12\,V hacia el ventilador.
+
+\ejemplo{Como el \textbf{grifo} de una manguera: con un giro pequeño de la mano (la señal de la placa) controlas un chorro grande de agua (la corriente de la fuente).}
+
+Junto al ventilador hay dos piezas de protección:
+\begin{itemize}
+  \item \textbf{Diodo de rueda libre:} el motor del ventilador, al cortarle la corriente de golpe, da un «latigazo» de voltaje. El diodo le da un camino a ese latigazo para que no queme el MOSFET.
+  \ejemplo{Es como el \textbf{golpe de ariete} cuando cierras rápido una llave de agua y la tubería truena. El diodo es una válvula de alivio.}
+  \item \textbf{Resistencia «pull-down»:} mientras la placa enciende, su salida queda «al aire» unos instantes. Esta resistencia mantiene la llave cerrada para que el ventilador no arranque solo.
+\end{itemize}
+
+\subsection{El servidor y la base de datos}
+El \termino{servidor} es una computadora que está prendida siempre. Recibe las lecturas de las placas, las guarda en una \termino{base de datos} (\textbf{PostgreSQL}) y se las da a la página web. También revisa que las órdenes que mandamos tengan sentido antes de pasarlas a la placa.
+
+\ejemplo{El servidor es como la \textbf{oficina central} de una paquetería: recibe los paquetes (lecturas) de todas las sucursales (placas), los archiva en orden (base de datos) y atiende a quien pregunta (la página web).}
+
+\subsection{La página web (el panel)}
+Es el tablero que abrimos en el navegador: \textsf{un dominio propio}. Ahí vemos las temperaturas en vivo, las gráficas, las corridas, y podemos mandar órdenes al ventilador. Para entrar se necesita usuario y contraseña.
+
+\subsection{La estación Davis}
+Es una estación meteorológica que mide el clima de afuera: temperatura, humedad y radiación del sol. Manda sus datos por radio a una \textbf{Raspberry} (otra computadora pequeña) y el servidor se los pide cada minuto.
+
+\subsection{Telegram}
+Cuando pasa algo importante en una corrida (empieza, termina, falla algo), el sistema manda un mensaje por \textbf{Telegram} al dueño de la corrida y al administrador.
+
+%================ 3 ================
+\section{El viaje de un dato}
+Cada \textbf{10 segundos} pasa esto:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  paso/.style={circle,fill=morado,text=white,font=\sffamily\bfseries,minimum size=0.8cm,inner sep=0pt},
+  txt/.style={text width=3.0cm,align=center,font=\sffamily\small}]
+  \draw[morado!30,line width=3pt] (0,0) -- (12.6,0);
+  \foreach \x/\n/\t in {0/1/La sonda mide la temperatura,3.15/2/La placa decide la velocidad del ventilador,6.3/3/La placa manda la lectura por Wi-Fi,9.45/4/El servidor la guarda y contesta con órdenes,12.6/5/La página web la muestra}{
+    \node[paso] at (\x,0) {\n};
+    \node[txt,below=0.5cm] at (\x,0) {\t};
+  }
+\end{tikzpicture}
+\caption{Lo que pasa cada 10 segundos.}
+\end{figure}
+
+Un detalle importante: \textbf{la decisión del ventilador (paso 2) la toma la placa}, no el servidor. Así, si se cae el internet, el secador sigue funcionando bien. Mientras no hay conexión, la placa guarda las lecturas en su memoria (caben unas 4\,000, más de 11 horas) y las manda cuando vuelve la conexión.
+
+\ejemplo{Como un \textbf{mesero} que toma la orden y la cocina la prepara aunque se caiga el sistema de cobro: el restaurante no se detiene, solo se apunta la cuenta para registrarla después.}
+
+\textbf{¿Cómo encuentra la placa al servidor?} En la escuela, el firewall bloquea la dirección de internet del servidor. Por eso las placas se conectan por la \textbf{red local} (la misma red Wi-Fi). El servidor «avisa» su dirección por la red cada pocos segundos, con una \textbf{firma} para que la placa no le crea a un impostor.
+
+\ejemplo{Como cuando en un salón alguien dice en voz alta «¡estoy en la mesa 3!» para que lo encuentren. La firma es como una contraseña que solo conocen ellos dos.}
+
+%================ 4 ================
+\section{Lo nuevo: el ventilador de velocidad variable}
+
+\subsection{Antes: prendido o apagado (relé)}
+En el \textbf{secador-1}, el ventilador se controla con un \termino{relé}: un interruptor que solo tiene dos posiciones, \emph{prendido} o \emph{apagado}. El sistema lo prende a ratos («pulsos») para cambiar el aire.
+
+\subsection{Ahora: velocidad variable (PWM)}
+En el \textbf{secador-2}, el ventilador está \textbf{siempre prendido} y su velocidad cambia según la temperatura: más calor, más aire. Esto se logra con una técnica llamada \termino{PWM} (modulación por ancho de pulso).
+
+\ejemplo{El relé es el \textbf{apagador} normal de un foco: o prende o apaga. El PWM es como un \textbf{dimmer} (regulador de luz): puedes dejar el foco al 30\,\%, al 50\,\% o al 100\,\%.}
+
+\subsection{¿Cómo funciona el PWM?}
+El truco es prender y apagar el ventilador \textbf{muchísimas veces por segundo} (25\,000 veces). El motor no alcanza a detenerse entre cada pulso, así que lo que «siente» es un voltaje \emph{promedio}. El porcentaje del tiempo que está prendido se llama \termino{duty} (ciclo de trabajo).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,x=0.95cm,y=0.9cm]
+  \foreach \yo/\d/\lab/\vv in {2.6/0.3/{Duty 30\,\%}/{3{,}6\,V},0/0.7/{Duty 70\,\%}/{8{,}4\,V}}{
+    \begin{scope}[shift={(0,\yo)}]
+      \draw[gris,-{Stealth}] (0,0) -- (10.6,0);
+      \draw[gris,-{Stealth}] (0,0) -- (0,1.7);
+      \node[left,font=\sffamily\scriptsize,text=gris] at (0,1.3) {12\,V};
+      \node[left,font=\sffamily\scriptsize,text=gris] at (0,0) {0\,V};
+      \foreach \k in {0,2,4,6,8}
+        \fill[morado!25] (\k,0) rectangle (\k+2*\d,1.3);
+      \draw[morado,line width=1.3pt] (0,0) \foreach \k in {0,2,4,6,8}{ -- (\k,1.3) -- (\k+2*\d,1.3) -- (\k+2*\d,0) -- (\k+2,0)};
+      \draw[rosa,line width=1.3pt,dashed] (0,1.3*\d) -- (10,1.3*\d);
+      \node[anchor=west,font=\sffamily\small\bfseries] at (10.7,1.0) {\lab};
+      \node[anchor=west,font=\sffamily\small,text=rosa] at (10.7,0.45) {promedio \vv};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{La línea morada es el voltaje que llega al ventilador (todo o nada). La línea rosa punteada es el promedio que «siente» el motor.}
+\end{figure}
+
+La fórmula es sencilla:
+\[
+  \text{Voltaje promedio} = \text{duty} \times \text{voltaje de la fuente}
+\]
+Con la fuente de 12\,V: al 30\,\% el ventilador recibe en promedio $0{,}30\times 12 = 3{,}6$\,V, y al 100\,\% recibe los 12\,V completos.
+
+\ejemplo{Imagina que pedaleas una bicicleta: si das un pedalazo fuerte y descansas un ratito, y repites muy seguido, la bici avanza a una velocidad pareja. Entre más tiempo pedaleas en cada ciclo (más duty), más rápido vas.}
+
+\textbf{¿Por qué 25\,000 veces por segundo?} Porque el oído humano escucha hasta unas 20\,000 vibraciones por segundo. A 25\,000 el ventilador no hace zumbido. Es el mismo número que usan los ventiladores de las computadoras.
+
+\subsection{La curva: cuánta velocidad para cada temperatura}
+La placa sigue una regla, la \termino{curva}, que dice qué velocidad usar según la temperatura de TH2 (figura~3 del reporte):
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Temperatura de TH2} & \textbf{Velocidad} & \textbf{En palabras}\\
+\midrule
+26\,°C o menos & 30\,\% & mínimo: solo para que el aire no se estanque\\
+29\,°C & 50\,\% & a la mitad\\
+32\,°C & 70\,\% & ya hace bastante calor\\
+36\,°C & 85\,\% & casi al máximo\\
+40\,°C o más & 100\,\% & a toda velocidad\\
+\bottomrule
+\end{tabular}
+\caption{Ejemplos de la curva. Entre un punto y otro la velocidad sube poco a poco, en línea recta.}
+\end{table}
+
+Los tres puntos de quiebre (26, 32 y 40\,°C) y sus velocidades se pueden cambiar desde la página web sin tocar la placa.
+
+\subsection{Las reglas de seguridad del ventilador}
+\begin{itemize}
+  \item \textbf{Mínimo de 30\,\%.} Se probó en el laboratorio que con menos de 30\,\% el motor no alcanza a girar y se queda frenado. Por eso nunca baja de ahí.
+  \item \textbf{Histéresis de 0,5\,°C.} Cuando la temperatura baja, la placa espera a que baje medio grado más antes de reducir la velocidad.
+  \ejemplo{Es como el \textbf{refrigerador}: no prende y apaga el motor cada vez que la temperatura cambia una décima; espera un margen. Si no, el ventilador estaría acelerando y frenando todo el tiempo cuando la temperatura anda justo en el límite.}
+  \item \textbf{Falla segura.} Si la sonda TH2 deja de responder (se desconecta, se daña), el ventilador se va al \textbf{100\,\%}. Es mejor ventilar de más que «cocer» la fruta por falta de aire.
+  \ejemplo{Como los semáforos: si se descomponen, se quedan en amarillo parpadeante, la opción más segura, y no en verde.}
+  \item \textbf{Empujón de arranque.} Al arrancar desde parado, le da 1 segundo al 100\,\% para vencer la inercia, como cuando empujas un carro para que arranque.
+  \item \textbf{Límites que no se pueden cambiar desde la web:} un pulso manual dura máximo 10 minutos (600\,s); no más de 20 minutos de pulsos por hora; una orden que llega con más de 2 minutos de retraso se ignora, y un \termino{watchdog} reinicia la placa si se traba más de 60 segundos.
+  \ejemplo{El watchdog («perro guardián») es como el \textbf{botón de hombre muerto} de un tren: si el conductor deja de responder, el sistema actúa solo.}
+\end{itemize}
+
+\enfrase{En el secador-2 el ventilador nunca se apaga: gira del 30 al 100\,\% según la temperatura de la charola, como un dimmer. Si el sensor falla, se va al 100\,\% para proteger la fruta.}
+
+%================ 5 ================
+\section{Control, error y voltaje: lo que muestra la página}
+La página web tiene un apartado llamado \textbf{«Control del ventilador: error y voltaje»}. Para entenderlo hay que conocer cuatro ideas.
+
+\subsection{Referencia y error}
+La \termino{referencia} es la temperatura «ideal» con la que comparamos (por omisión, 26\,°C). El \termino{error} es la diferencia:
+\[
+  \text{error} = \text{temperatura medida} - \text{referencia}
+\]
+Si TH2 marca 28,7\,°C y la referencia es 26\,°C, el error es $+2{,}7$\,°C: está 2,7 grados más caliente de lo ideal, y por eso el ventilador acelera.
+
+\ejemplo{Como en un examen: la referencia es el 10, tu calificación es lo medido, y el error es cuánto te faltó o te sobró.}
+
+\subsection{Error RMS}
+El \termino{RMS} resume en un solo número qué tan lejos estuvo la temperatura de la referencia durante todo el día. Se calcula elevando cada error al cuadrado, sacando el promedio y luego la raíz cuadrada. Al elevar al cuadrado, los errores negativos no «cancelan» a los positivos y los errores grandes pesan más.
+
+\ejemplo{Si un día te pasas 3 grados y otro te quedas 3 grados abajo, el promedio simple daría 0 (¡como si fuera perfecto!). El RMS daría 3: dice honestamente que en promedio estuviste a 3 grados.}
+
+\subsection{Lazo abierto y lazo cerrado}
+\begin{itemize}
+  \item \termino{Lazo abierto}: la placa aplica la curva y no vuelve a revisar si el aire realmente se movió como esperaba. Es lo que tenemos ahora.
+  \item \termino{Lazo cerrado}: el sistema mide el resultado y se corrige solo hasta llegar a la meta.
+\end{itemize}
+\ejemplo{Un \textbf{tostador} es lazo abierto: tuesta 2 minutos y ya, sin mirar el pan. Un \textbf{horno con termostato} es lazo cerrado: mide y prende o apaga hasta llegar a la temperatura que pediste.}
+
+Nuestra curva es un control \termino{proporcional}: entre más caliente, más aire. Este tipo de control casi siempre deja un pequeño error permanente (\termino{error estacionario}): la temperatura se estabiliza un poco arriba de la referencia. Si se quisiera eliminar, se agregaría un término \textbf{integral} (control \termino{PI}), que va «acumulando» el error y empuja más mientras no se corrija. Esto aparece en el reporte como mejora futura.
+
+\ejemplo{Proporcional: giras el volante según qué tan desviado vas. Integral: si notas que llevas rato desviado hacia el mismo lado (por ejemplo, por el viento), giras un poco más hasta corregirlo del todo.}
+
+\subsection{Voltaje calculado y comprobación}
+La página calcula el voltaje que recibe el ventilador con la fórmula del PWM. Como la base de datos no guarda el duty de cada lectura, la página lo \textbf{reconstruye} con la misma curva que usa la placa. Para confirmar que el cálculo es correcto, la tabla «Comprobación en vivo» compara el duty que calcula la página con el que reporta la placa: si coinciden, dice \emph{coincide}.
+
+Hay campos para anotar lo que se mida con el \textbf{multímetro} (la fuente y el voltaje del ventilador), para comparar el cálculo con la realidad.
+
+%================ 6 ================
+\section{Varios secadores y corridas}
+Una \termino{corrida} es un lote de secado: desde que se mete la fruta hasta que se saca. Cada corrida guarda sus datos aparte.
+
+\begin{itemize}
+  \item \textbf{Cada lectura, corrida y evento sabe de qué secador es.} Se hizo con una \termino{migración} (la número 0014): un cambio ordenado a la estructura de la base de datos, como reorganizar un archivero agregando una etiqueta a cada carpeta.
+  \item \textbf{Una corrida activa por secador}, con un «candado»: si dos personas aprietan «iniciar» al mismo tiempo, solo una lo logra.
+  \item \textbf{Corridas propias:} cada usuario ve solo sus corridas; el administrador ve todas. Como en una escuela: cada alumno ve sus calificaciones, el director ve las de todos.
+  \item \textbf{Selector de secador:} arriba en la página se elige secador-1 o secador-2, y todo lo demás cambia a ese secador.
+  \item \textbf{Estrategias} del secador-1: \emph{testigo} (sin pulsos, sirve para comparar), \emph{por periodo} (cada cierto tiempo), \emph{por humedad} (cuando el aire está muy húmedo) y \emph{de exploración} (prueba combinaciones para aprender cuál funciona mejor; lo aprendido se guarda en la sección «Aprendizaje»).
+\end{itemize}
+
+%================ 7 ================
+\section{Seguridad}
+Una \termino{auditoría de seguridad} es revisar el sistema como lo haría alguien que quiere romperlo, para encontrar los huecos antes que ellos. Se hicieron dos rondas; la última terminó \textbf{sin hallazgos críticos ni altos} (los dos niveles más graves).
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{LL}
+\toprule
+\textbf{Lo que dice el reporte} & \textbf{Qué significa en palabras sencillas}\\
+\midrule
+Parámetros mal formados guardados en la placa & Si a la placa le llegaba un dato con formato raro, se reiniciaba una y otra vez. Ahora lo descarta.\\
+Respuesta del servidor que no es un objeto & Si el servidor contestaba algo inesperado, la placa se trababa. Ahora lo ignora y pone el ventilador al 100\,\% por seguridad.\\
+Pulso por debajo del mínimo & Alguien podía pedir el ventilador al 10\,\%, donde no gira. Ahora nunca baja del 30\,\%.\\
+Motivo con nombre \texttt{\_\_proto\_\_} & \texttt{\_\_proto\_\_} es una palabra «reservada» del lenguaje de la página. Si un dato se llamaba así, la página se ponía en blanco. Se corrigió.\\
+Acceso a corridas de otro usuario (S1--S5) & Un usuario podía ver o mover corridas ajenas. Ahora siempre se revisa quién es el dueño.\\
+\bottomrule
+\end{tabularx}
+\caption{Los hallazgos del reporte, traducidos.}
+\end{table}
+
+Otras medidas:
+\begin{itemize}
+  \item \textbf{Token:} cada placa tiene su propia contraseña larga (\termino{token}) para hablar con el servidor. Así nadie puede hacerse pasar por una placa.
+  \item \textbf{Respaldos cifrados:} cada día se guarda una copia de la base de datos, \termino{cifrada} (con candado matemático), y también antes de cada actualización.
+\end{itemize}
+\enfrase{Se hicieron dos auditorías de seguridad. Lo que se encontró se corrigió y la última revisión no tuvo hallazgos graves.}
+
+%================ 8 ================
+\section{Publicar en internet (despliegue)}
+\termino{Desplegar} es poner una versión nueva del sistema en el servidor real, el que usa todo el mundo (\termino{producción}). Cada vez se siguió el mismo orden:
+\begin{enumerate}[label=\textbf{\color{morado}\arabic*.}]
+  \item Correr las \textbf{pruebas automáticas}.
+  \item Hacer un \textbf{respaldo} de la base de datos.
+  \item Poner la versión nueva.
+  \item Revisar que todo esté sano.
+\end{enumerate}
+La versión anterior siempre queda lista para volver a ella en un minuto si algo sale mal (\termino{rollback}).
+
+\ejemplo{Como cambiar una llanta: primero aseguras el coche (respaldo), cambias la llanta (versión nueva), revisas que esté bien apretada (salud), y la llanta vieja va a la cajuela por si acaso (rollback).}
+
+El programa corre dentro de \termino{Docker}: una «caja» que trae el programa con todo lo que necesita para funcionar, igual en cualquier computadora. Como un \textbf{contenedor de barco}: no importa qué barco lo lleve, lo de adentro llega igual.
+
+\subsection*{Poner en línea el secador-2}
+\begin{enumerate}[label=\textbf{\color{morado}\arabic*.}]
+  \item Se registró el secador-2 en el servidor con su propio token.
+  \item Se le cargó el firmware por cable USB con una herramienta llamada \texttt{mpremote}.
+  \item Se conectó al Wi-Fi de \textbf{2,4\,GHz} (la placa no funciona con redes de 5\,GHz).
+  \item La placa encontró sola al servidor gracias al aviso en la red local.
+  \item Se revisó en la página que mande datos cada 10 segundos.
+\end{enumerate}
+
+\ejemplo{Las redes de 2,4\,GHz y 5\,GHz son como dos estaciones de radio distintas del mismo router. La placa solo «sintoniza» la de 2,4.}
+
+%================ 9 ================
+\section{Pruebas automáticas}
+Una \termino{prueba automática} es un pequeño programa que revisa que otra parte del programa haga lo correcto. Por ejemplo: «si TH2 marca 32\,°C, la velocidad debe ser 70\,\%». Se corren todas con un comando, en segundos, antes de cada despliegue.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrl}
+\toprule
+\textbf{Parte} & \textbf{Pruebas} & \textbf{Ejemplo de lo que revisan}\\
+\midrule
+Servidor & unas 1\,360 & que un usuario no vea corridas ajenas\\
+Firmware (placa) & unas 400 & que con la sonda desconectada vaya al 100\,\%\\
+Página web & más de 370 & que el dibujo del ventilador no gire si no hay datos\\
+\bottomrule
+\end{tabular}
+\caption{Las pruebas automáticas.}
+\end{table}
+
+\ejemplo{Es como la \textbf{lista de revisión de un piloto} antes de despegar: muchas preguntas cortas de sí o no. Si una falla, no se despega.}
+
+%================ 10 ================
+\section{Los problemas que se resolvieron}
+\begin{itemize}
+  \item \textbf{TH2 no leía.} El ventilador estaba conectado en el pin 5, que es el de la sonda TH2; el programa lo esperaba en el pin 7. Era como enchufar la licuadora en el contacto del refrigerador. Se cambiaron los cables y quedó.
+  \item \textbf{La Davis dejó de mandar datos.} El receptor de radio USB tenía un \textbf{falso contacto}: estaba flojo. Se reconecta y el sistema lo vuelve a intentar solo cada minuto.
+  \item \textbf{La placa no se conectaba al Wi-Fi.} La red era de 5\,GHz; se usó la de 2,4\,GHz.
+  \item \textbf{El firewall de la escuela bloquea el servidor.} Un \termino{firewall} es un filtro de la red. Se resolvió conectando las placas por la red local.
+  \item \textbf{La página decía «Apagado» en el ventilador PWM.} La página lo trataba como el relé del secador-1. Ahora muestra el porcentaje y el motivo.
+  \item \textbf{El diodo estaba dibujado al revés en un documento.} Solo era el dibujo; se corrigió.
+\end{itemize}
+
+%================ 11 ================
+\section{Guía rápida del reporte, sección por sección}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}L}
+\toprule
+\textbf{Sección del reporte} & \textbf{Qué dice, en una frase}\\
+\midrule
+1. Resumen & Ya son dos secadores; el segundo tiene ventilador de velocidad variable; todo está publicado y es seguro.\\
+2. Contexto y objetivo & Qué existía antes y qué se buscaba: comparar pulsos contra velocidad variable.\\
+3. Arquitectura & El dibujo de cómo se conectan las piezas (capítulo 2 de esta guía).\\
+4. Varios secadores & Cada dato sabe de qué secador es, y cada usuario ve sus corridas.\\
+5. Ventilador PWM & El circuito (llave electrónica y protecciones) y la curva de velocidad.\\
+6. Panel web & Lo que se ve en la página: el ventilador animado y el apartado de error y voltaje.\\
+7. Seguridad & Dos auditorías; lo que se encontró se corrigió.\\
+8. Puesta en marcha & Cómo se publicó y cómo se conectó el secador-2.\\
+9. Pruebas & Miles de pruebas automáticas más las del laboratorio.\\
+10. Problemas & Lo que falló en el camino y cómo se resolvió.\\
+11. Mejoras futuras & Lo que sigue: caracterizar en el secador real, medir con multímetro, control PI y comparar los dos secadores.\\
+\bottomrule
+\end{tabularx}
+\caption{El reporte en una tabla.}
+\end{table}
+
+%================ 12 ================
+\section{Preguntas que nos pueden hacer}
+\newcommand{\pregunta}[2]{\par\medskip\noindent{\sffamily\bfseries\color{morado}P: #1}\par\nopagebreak\noindent\textbf{R:} #2\par}
+
+\pregunta{¿Por qué usar PWM y no solo prender y apagar?}{Porque así el aire se mueve todo el tiempo y en la cantidad justa. Con el relé hay ratos sin nada de aire y ratos con todo. Además queremos comparar cuál de los dos seca mejor.}
+
+\pregunta{¿Por qué el mínimo es 30\,\% y no 0\,\%?}{Porque se probó en el laboratorio que abajo de 30\,\% el motor no gira. Y queremos que el aire nunca se estanque.}
+
+\pregunta{¿Qué pasa si se va el internet?}{Nada grave: la placa decide sola la velocidad con su curva. Guarda las lecturas (más de 11 horas) y las manda cuando vuelve la conexión.}
+
+\pregunta{¿Qué pasa si se descompone un sensor?}{Si es el de control (TH2), el ventilador se va al 100\,\%: falla segura. La página muestra «sin lectura de la sonda».}
+
+\pregunta{¿Qué pasa si se va la luz?}{La placa se reinicia sola al volver la luz y sigue con su programa. Lo que tenía pendiente de enviar está guardado en su memoria.}
+
+\pregunta{¿Cómo saben que el voltaje que muestra la página es real?}{La página lo calcula con la fórmula duty $\times$ 12\,V, y compara su duty con el que reporta la placa: coinciden. El siguiente paso es confirmarlo con el multímetro.}
+
+\pregunta{¿Por qué 25\,kHz?}{Porque está por encima de lo que el oído humano puede escuchar, así el ventilador no zumba. Es el estándar de los ventiladores de computadora.}
+
+\pregunta{¿Qué es el error RMS?}{Un solo número que resume qué tan lejos estuvo la temperatura de la referencia durante el día, sin que los errores de arriba y abajo se cancelen.}
+
+\pregunta{¿Es un control de lazo cerrado?}{La placa sí mide la temperatura y ajusta la velocidad según ella, pero con una regla fija (la curva), sin corregir el error que queda. Es un control proporcional; para quitar ese error se podría agregar un término integral (PI), que está en las mejoras futuras.}
+
+\pregunta{¿Quién puede mover el ventilador desde la página?}{Solo usuarios con permiso y contraseña. Cada orden la revisa el servidor y la placa vuelve a revisar sus límites.}
+
+\pregunta{¿Dónde se guardan los datos? ¿Se pueden perder?}{En una base de datos en el servidor, con respaldo cifrado diario y antes de cada actualización.}
+
+\pregunta{¿Por qué el ventilador necesita un MOSFET?}{Porque la placa solo da 3,3\,V y muy poca corriente. El MOSFET es una llave que la placa controla y que deja pasar la corriente de la fuente de 12\,V.}
+
+\pregunta{¿Para qué es el diodo?}{Para proteger el MOSFET del «latigazo» de voltaje que da el motor cuando se le corta la corriente.}
+
+%================ GLOSARIO ================
+\section{Glosario}
+\begin{description}[style=nextline,leftmargin=0.5cm,font=\sffamily\bfseries\color{morado}]
+  \item[API] La «ventanilla» por donde los programas se piden y se entregan datos entre sí. La placa y la página hablan con el servidor por su API.
+  \item[Auditoría de seguridad] Revisión del sistema buscando huecos que alguien podría aprovechar.
+  \item[Base de datos] El «archivero» digital donde se guardan todas las lecturas, corridas y usuarios. Usamos PostgreSQL.
+  \item[Cifrado] Convertir datos en algo ilegible para quien no tenga la llave.
+  \item[Commit] Un cambio guardado en el historial del código, con su descripción. Como una versión guardada de un documento.
+  \item[Corrida] Un lote de secado, de principio a fin.
+  \item[Curva] La regla que dice qué velocidad usar para cada temperatura.
+  \item[Davis] La estación meteorológica que mide el clima de afuera.
+  \item[Desplegar] Publicar una versión nueva en el servidor real.
+  \item[Diodo de rueda libre] Pieza que protege al circuito del pico de voltaje del motor.
+  \item[Docker] Herramienta que empaqueta el programa en una «caja» que funciona igual en cualquier computadora.
+  \item[DS18B20] El modelo de las sondas de temperatura.
+  \item[Duty (ciclo de trabajo)] Porcentaje del tiempo que el ventilador recibe voltaje en el PWM. 30\,\% de duty = 30\,\% de la velocidad.
+  \item[Error] Diferencia entre la temperatura medida y la de referencia.
+  \item[Error estacionario] El pequeño error que queda cuando todo se estabiliza, típico del control proporcional.
+  \item[ESP32-S3] El modelo de la placa (microcontrolador con Wi-Fi).
+  \item[Falla segura] Diseño en el que, si algo falla, el sistema queda en el estado menos peligroso (aquí: ventilador al 100\,\%).
+  \item[FastAPI] La herramienta en Python con la que se hizo el servidor.
+  \item[Firewall] Filtro de la red que deja pasar o bloquea conexiones.
+  \item[Firmware] El programa que vive dentro de la placa.
+  \item[GPIO] Las «patitas» de la placa donde se conectan sensores y aparatos. GPIO\,5 = patita número 5.
+  \item[Histéresis] Margen que se deja para no estar cambiando de decisión a cada rato.
+  \item[Lazo abierto / cerrado] Abierto: aplica una regla sin revisar el resultado. Cerrado: mide el resultado y se corrige.
+  \item[MicroPython] Versión pequeña del lenguaje Python para placas.
+  \item[Migración] Cambio ordenado en la estructura de la base de datos.
+  \item[MOSFET] Llave electrónica: con una señal pequeña controla una corriente grande.
+  \item[Multímetro] Aparato para medir voltaje, corriente y resistencia.
+  \item[OTA] Actualizar el firmware de la placa por Wi-Fi, sin cable.
+  \item[PI (control)] Proporcional + Integral: corrige según el error actual y según el error acumulado.
+  \item[Producción] El sistema real que usa todo el mundo (no el de pruebas).
+  \item[Pull-down / pull-up] Resistencias que dejan un pin en un valor fijo (abajo o arriba) cuando nadie lo controla.
+  \item[PWM] Prender y apagar muy rápido para lograr un nivel intermedio, como un dimmer.
+  \item[Raspberry Pi] Computadora pequeña; la usamos para recibir los datos de la Davis.
+  \item[React] La herramienta con la que se hizo la página web.
+  \item[Referencia] La temperatura «meta» contra la que se compara.
+  \item[Relé] Interruptor eléctrico de solo dos posiciones: prendido o apagado.
+  \item[RMS] Forma de promediar errores sin que los positivos y negativos se cancelen.
+  \item[Rollback] Regresar a la versión anterior si la nueva falla.
+  \item[Servidor] Computadora siempre encendida que recibe, guarda y entrega los datos.
+  \item[Sonda] Sensor de temperatura con cable.
+  \item[Telemetría] Las lecturas que la placa manda al servidor.
+  \item[Token] Contraseña larga que identifica a cada placa.
+  \item[Watchdog] «Perro guardián»: reinicia la placa si se traba.
+\end{description}
+
+\end{document}

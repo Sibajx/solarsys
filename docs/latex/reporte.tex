@@ -1,0 +1,442 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor,graphicx,tikz,pgfplots,booktabs,tabularx,enumitem,array,float,caption}
+\usepackage[european,siunitx]{circuitikz}
+\usepackage{fancyhdr,titlesec,amsmath,amssymb,eso-pic}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shadows,calc,decorations.pathmorphing,fadings}
+
+\definecolor{morado}{HTML}{5B21B6}
+\definecolor{moradoclaro}{HTML}{EDE7FB}
+\definecolor{sol}{HTML}{F59E0B}
+\definecolor{solclaro}{HTML}{FDE68A}
+\definecolor{rosa}{HTML}{DB2777}
+\definecolor{gris}{HTML}{6B7280}
+\definecolor{tinta}{HTML}{1F2937}
+\definecolor{cielo1}{HTML}{1E1B4B}
+\definecolor{cielo2}{HTML}{7C3AED}
+\definecolor{cielo3}{HTML}{FB923C}
+
+\color{tinta}
+\captionsetup{font={small,sf},labelfont={bf,color=morado},labelsep=period}
+\addto\captionsspanish{\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabla}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{morado}}{\thesection}{0.8em}{}[{\color{morado!25}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{tinta}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\setlist{itemsep=0.25em,topsep=0.4em}
+\setlist[itemize]{label={\color{morado}\small$\blacktriangleright$}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{gris}Solarsys · reporte del trabajo realizado}
+\fancyhead[R]{\sffamily\small\color{gris}Proyecto FASBIT}
+\fancyfoot[C]{\sffamily\small\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{morado!25}\hrule width\headwidth height\headrulewidth}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\caja}[2]{%
+  \par\smallskip\noindent\begin{tikzpicture}
+  \node[fill=moradoclaro,rounded corners=6pt,inner sep=10pt,text width=\dimexpr\linewidth-20pt\relax,font=\small]{\textbf{\color{morado}#1}\\[2pt]#2};
+  \end{tikzpicture}\par\smallskip}
+
+% Pon \nombrestrue para mostrar los nombres del equipo en la portada.
+\newif\ifnombres
+\nombresfalse
+\begin{document}
+
+%================ PORTADA ================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  % cielo
+  \shade[top color=cielo1,middle color=cielo2,bottom color=cielo3]
+    (current page.north west) rectangle ($(current page.south east)+(0,6.2)$);
+  % sol con rayos
+  \coordinate (S) at ($(current page.north east)+(-4.6,-11.6)$);
+  \foreach \a in {0,15,...,345}
+    \draw[solclaro,opacity=0.35,line width=2.2pt,line cap=round]
+      ($(S)+(\a:2.3)$) -- ($(S)+(\a:3.6)$);
+  \fill[solclaro,opacity=0.25] (S) circle (2.15);
+  \shade[inner color=solclaro,outer color=sol] (S) circle (1.75);
+  % colinas
+  \fill[cielo1!70!black,opacity=0.55] ($(current page.south west)+(0,6.2)$)
+    .. controls +(5,2.2) and +(-5,1.2) .. ($(current page.south west)+(12,7.0)$)
+    .. controls +(4,-0.6) and +(-3,0.8) .. ($(current page.south east)+(0,6.6)$)
+    -- ($(current page.south east)+(0,6.0)$) -- ($(current page.south west)+(0,6.0)$) -- cycle;
+  % suelo
+  \fill[tinta] (current page.south west) rectangle ($(current page.south east)+(0,6.2)$);
+  % secador solar
+  \begin{scope}[shift={($(current page.south west)+(4.2,6.2)$)}]
+    \fill[white,opacity=0.10] (0,0) rectangle (8.6,3.4);
+    \draw[white,line width=1.2pt] (0,0) -- (0,3.4) -- (8.6,5.2) -- (8.6,0);
+    \fill[sol!50,opacity=0.30] (0,3.4) -- (8.6,5.2) -- (8.6,4.85) -- (0,3.05) -- cycle;
+    \foreach \x in {1.4,2.8,...,7.2} \draw[white,opacity=0.6] (\x,{3.4+\x*0.2093}) -- (\x,{3.05+\x*0.2093});
+    % charolas
+    \foreach \y in {0.9,1.8,2.7}{
+      \draw[white,line width=1pt] (0.8,\y) -- (7.8,\y);
+      \foreach \x in {1.2,1.9,...,7.4} \fill[sol] (\x,\y+0.14) ellipse (0.24 and 0.12);
+    }
+    % ventilador
+    \begin{scope}[shift={(-0.9,1.6)}]
+      \draw[white,line width=1pt] (0,0) circle (0.75);
+      \foreach \a in {0,120,240}
+        \fill[rosa!80!white,rotate=\a] (0,0) .. controls (0.25,0.2) and (0.55,0.35) .. (0.62,0.05) .. controls (0.5,-0.15) and (0.2,-0.12) .. (0,0);
+      \fill[white] (0,0) circle (0.08);
+    \end{scope}
+    % aire
+    \foreach \y/\d in {1.35/0,2.25/0.3}{
+      \draw[white,opacity=0.75,line width=1.3pt,-{Stealth[length=7pt]},decorate,decoration={snake,amplitude=1.6pt,segment length=16pt}]
+        (0.1,\y) -- (8.2,\y+\d);
+    }
+    \draw[white,opacity=0.75,line width=1.3pt,-{Stealth[length=7pt]}] (8.7,4.6) -- (9.6,5.3);
+    % sondas
+    \foreach \x/\y/\n in {0.35/0.45/TH1,4.3/1.35/TH2,6.6/2.25/TH3}{
+      \fill[solclaro] (\x,\y) circle (0.09);
+      \node[font=\sffamily\tiny\bfseries,text=solclaro,anchor=west] at (\x+0.1,\y-0.2) {\n};
+    }
+  \end{scope}
+  % ondas de wifi hacia la nube
+  \begin{scope}[shift={($(current page.south west)+(14.6,9.6)$)}]
+    \foreach \r in {0.35,0.65,0.95} \draw[white,opacity=0.7,line width=1pt] (60:\r) arc (60:120:\r);
+    \fill[white] (0,0) circle (0.07);
+  \end{scope}
+  % texto
+  \node[anchor=north west,text=white,font=\sffamily] at ($(current page.north west)+(2.3,-2.6)$)
+    {\begin{minipage}{14cm}
+      {\large\bfseries\color{solclaro} PROYECTO FASBIT · SECADORES SOLARES DE FRUTA}\\[0.6cm]
+      {\fontsize{40}{44}\selectfont\bfseries Solarsys}\\[0.35cm]
+      {\LARGE Reporte del trabajo realizado}\\[0.5cm]
+      {\large Monitoreo de dos secadores y ventilador de\\velocidad variable (PWM) controlado por temperatura}
+     \end{minipage}};
+  \node[anchor=south west,text=white,font=\sffamily] at ($(current page.south west)+(2.3,2.0)$)
+    {\begin{minipage}{12cm}
+      {\small\color{white!70}EQUIPO}\\[0.1cm]
+      \ifnombres
+      Ángel Abelardo Ruiz Muñoz\\
+      Jose Jaime Ruiz López\\
+      Kevin Jair Ruiz García\\
+      Juan Isael Gracida Cabrera\\
+      Cristhian Ramon Ramos Lopez\\[0.2cm]
+      \else Equipo del proyecto FASBIT\\[0.2cm]\fi
+      {\color{white!75}15 de diciembre de 2026}
+     \end{minipage}};
+  \node[anchor=south east,text=white!70,font=\sffamily\small,align=right] at ($(current page.south east)+(-2.3,2.0)$)
+    {ESP32-S3 · MicroPython · FastAPI\\PostgreSQL · React · Docker};
+\end{tikzpicture}
+\end{titlepage}
+
+%================ ÍNDICE ================
+\tableofcontents
+\newpage
+
+%================ 1 ================
+\section{Resumen}
+Solarsys ahora monitorea y controla \textbf{dos secadores solares}, y el segundo tiene un ventilador cuya velocidad sigue la temperatura en lugar de solo encenderse y apagarse. Todo está en producción en \textsf{un dominio propio} desde el 15 de diciembre de 2026.
+
+\begin{itemize}
+  \item \textbf{Varios secadores:} cada secador tiene su placa, sus corridas y su panel; cada persona ve solo sus corridas.
+  \item \textbf{Ventilador de velocidad variable (PWM) en secador-2:} firmware 1.8.0. La velocidad va del 30\,\% al 100\,\% según la temperatura de la sonda TH2, con falla segura al 100\,\%.
+  \item \textbf{Panel web:} control de la curva, pausa, pulso a una velocidad dada, ventilador animado y un apartado de error y voltaje.
+  \item \textbf{Seguridad:} dos rondas de auditoría, sin hallazgos críticos ni altos al desplegar.
+  \item \textbf{secador-2 en línea:} la placa quedó cargada, conectada y enviando datos cada 10\,s, con sus tres sondas leyendo.
+\end{itemize}
+
+\noindent El trabajo de esta etapa suma 91 commits en el repositorio del proyecto.
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily]
+  \foreach \x/\num/\txt in {0/2/secadores,3.6/30--100\,\%/velocidad PWM,7.2/10\,s/entre lecturas,10.8/0/hallazgos críticos}{
+    \node[fill=moradoclaro,rounded corners=8pt,minimum width=3.2cm,minimum height=2cm,align=center] at (\x,0)
+      {{\LARGE\bfseries\color{morado}\num}\\[3pt]{\small\color{gris}\txt}};
+  }
+\end{tikzpicture}
+\end{center}
+
+%================ 2 ================
+\section{Contexto y objetivo}
+Solarsys es el sistema de monitoreo y control de los secadores solares de fruta del proyecto FASBIT. Mide temperatura, humedad y peso dentro del secador, y decide cuándo ventilar para sacar la humedad sin enfriar la fruta.
+
+Antes de este trabajo (desde el 19 de noviembre) ya existían:
+\begin{itemize}
+  \item el control por pulsos de aire con estrategias (testigo, por periodo, por humedad y de exploración);
+  \item la API en FastAPI con PostgreSQL y el panel web en React, con usuarios y roles;
+  \item el firmware en MicroPython para ESP32, con actualización remota (OTA), báscula y sondas DS18B20 (versión 1.7.0);
+  \item la estación meteorológica Davis, que da la temperatura, humedad y radiación exteriores;
+  \item el despliegue con Docker, respaldos cifrados y monitoreo.
+\end{itemize}
+
+\caja{Objetivo de esta etapa}{Que el sistema manejara un segundo secador y que su ventilador variara la velocidad con la temperatura, para comparar ese control con el de pulsos de secador-1.}
+
+%================ 3 ================
+\section{Arquitectura}
+Cada placa envía sus lecturas al servidor cada 10\,s y recibe los comandos y la curva en la misma respuesta. El servidor pide a la Raspberry de la Davis los datos de cada minuto. Las personas usan el panel web, y los avisos de una corrida llegan por Telegram (figura~\ref{fig:arq}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\small,
+  bloque/.style={draw=gris!60,rounded corners=6pt,fill=white,minimum width=4.4cm,minimum height=1.7cm,align=left,inner sep=7pt,drop shadow={opacity=0.12}},
+  central/.style={bloque,draw=morado,line width=1.2pt,fill=moradoclaro,minimum width=8.6cm},
+  flecha/.style={gris,line width=0.9pt,-{Stealth[length=6pt]}},
+  doble/.style={gris,line width=0.9pt,{Stealth[length=6pt]}-{Stealth[length=6pt]}},
+  etq/.style={font=\sffamily\scriptsize,text=gris,fill=white,inner sep=2pt}]
+  \node[bloque] (s1) at (0,0) {\textbf{secador-1}\\[1pt]{\color{gris}ESP32 · ventilador por relé}\\{\color{gris}sondas y báscula}};
+  \node[bloque] (s2) at (5.2,0) {\textbf{secador-2}\\[1pt]{\color{gris}ESP32-S3 · ventilador PWM}\\{\color{gris}sondas TH1, TH2 y TH3}};
+  \node[bloque] (dv) at (10.4,0) {\textbf{Estación Davis}\\[1pt]{\color{gris}Raspberry con receptor}\\{\color{gris}clima exterior y radiación}};
+  \node[central] (sv) at (5.2,-3.4) {\textbf{Servidor Solarsys}\\[1pt]API en FastAPI y base de datos PostgreSQL (Docker)\\valida comandos y curva · respaldo cifrado diario};
+  \node[bloque] (pw) at (2.4,-6.8) {\textbf{Panel web}\\[1pt]{\color{gris}dominio propio (React)}\\{\color{gris}en vivo, control, corridas}};
+  \node[bloque] (tg) at (8.0,-6.8) {\textbf{Telegram}\\[1pt]{\color{gris}avisos al dueño de la corrida}\\{\color{gris}y al administrador}};
+  \draw[doble] (s1.south) |- ($(sv.north)+(-2.6,0.6)$) -- ($(sv.north)+(-2.6,0)$);
+  \node[etq] at (1.4,-1.75) {telemetría y comandos};
+  \draw[doble] (s2.south) -- (sv.north) node[etq,midway,right=2pt] {cada 10\,s, red local};
+  \draw[flecha] (dv.south) |- ($(sv.north)+(2.6,0.6)$) -- ($(sv.north)+(2.6,0)$);
+  \node[etq] at (9.3,-1.75) {serie por minuto};
+  \draw[doble] (pw.north) -- (pw.north|-sv.south) node[etq,midway,left=2pt] {usuarios con login};
+  \draw[flecha] (tg.north|-sv.south) -- (tg.north) node[etq,midway,right=2pt] {avisos de corrida};
+\end{tikzpicture}
+\caption{Arquitectura de Solarsys: las placas y la Davis llegan al servidor; el panel y Telegram salen de él.}
+\label{fig:arq}
+\end{figure}
+
+%================ 4 ================
+\section{Varios secadores y corridas propias}
+El sistema pasó de una sola placa a varios secadores: cada consulta del panel lleva su secador y ninguna mezcla datos de dos.
+\begin{itemize}
+  \item \textbf{Base de datos:} la migración 0014 asignó cada lectura, corrida y evento a su secador, con índices por secador y hora.
+  \item \textbf{Una corrida activa por secador}, protegida con un candado para que dos personas no inicien o pausen a la vez.
+  \item \textbf{Corridas propias:} cada usuario ve solo sus corridas; el administrador ve todas.
+  \item \textbf{Avisos por Telegram} de una corrida: solo al dueño y al administrador.
+  \item \textbf{Aprendizaje:} los bloques probados se guardan por secador, con el autor anónimo.
+  \item \textbf{Panel:} un selector de secador arriba; todas las vistas siguen al secador elegido.
+  \item \textbf{Salud:} el servidor reporta hace cuánto habló cada placa, y el monitoreo avisa si una se calla.
+\end{itemize}
+
+%================ 5 ================
+\section{Ventilador de velocidad variable (PWM)}
+En secador-2 el ventilador está siempre encendido y su velocidad sigue la temperatura de la sonda de control TH2: más calor, más aire. En secador-1 sigue el control por pulsos de un relé, sin cambios.
+
+\subsection{Circuito}
+\begin{itemize}
+  \item \textbf{Placa:} ESP32-S3 con MicroPython. Tres sondas DS18B20, cada una en su pin: TH1 en el GPIO\,4, TH2 (la de control) en el GPIO\,5 y TH3 en el GPIO\,6, cada una con su resistencia de 4,7\,k$\Omega$ a 3,3\,V.
+  \item \textbf{Etapa de potencia:} un MOSFET IRLZ44N del lado bajo. Su compuerta va al GPIO\,7 con una resistencia en serie y una de pull-down a tierra, para que el ventilador no arranque solo mientras la placa inicia.
+  \item \textbf{Diodo de rueda libre} en paralelo con el ventilador, con el cátodo hacia +12\,V, para absorber el pico de voltaje del motor al cortar la corriente.
+  \item \textbf{Fuente de 12\,V} para el ventilador, con tierra común con la placa.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[font=\sffamily\small,line width=0.7pt]
+  % fuente y ventilador
+  \draw (6,5) node[above]{+12\,V} to[short,o-*] (6,4.4);
+  \draw (6,4.4) to[Telmech=M] (6,2.2);
+  \node[anchor=east,align=right] at (5.3,3.3) {Ventilador\\12\,V};
+  \draw (6,4.4) -- (7.6,4.4) to[D*, l={Diodo de rueda libre}] (7.6,2.2) -- (6,2.2);
+  \draw (6,2.2) to[short,*-] (6,1.6) node[nigfete,anchor=D](Q){};
+  \node[right=2pt,font=\sffamily\scriptsize,align=left] at (Q.east) {IRLZ44N};
+  \draw (Q.S) -- (6,0) node[ground]{};
+  % compuerta
+  \draw (Q.G) -- ($(Q.G)+(-1.0,0)$) coordinate (n) to[short,*-] ($(Q.G)+(-1.6,0)$) to[R,l_={R serie}] ($(Q.G)+(-4.2,0)$) to[short,-o] ($(Q.G)+(-4.8,0)$) node[left,align=right]{GPIO\,7\\{\scriptsize PWM 25\,kHz}};
+  \draw (n) to[R,l_={R pull-down}] ($(n)+(0,-1.9)$) node[ground]{};
+  % sondas
+  \begin{scope}[shift={(-0.4,3.6)}]
+    \node[draw=morado,rounded corners=4pt,fill=moradoclaro,align=left,inner sep=6pt,font=\sffamily\scriptsize] {\textbf{ESP32-S3}\\TH1 $\to$ GPIO\,4\\TH2 $\to$ GPIO\,5 (control)\\TH3 $\to$ GPIO\,6\\4,7\,k$\Omega$ a 3,3\,V c/u};
+  \end{scope}
+\end{circuitikz}
+\caption{Etapa de potencia del ventilador de secador-2 (PWM del lado bajo) y pines de las sondas.}
+\end{figure}
+
+\subsection{Cómo decide la velocidad (firmware 1.8.0)}
+La señal PWM es de 25\,kHz: el MOSFET conecta y desconecta el ventilador 25\,000 veces por segundo, y el porcentaje del tiempo encendido (\emph{duty}) fija el voltaje promedio. La velocidad sale de una curva por tramos (figura~\ref{fig:curva}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=7cm,xmin=15,xmax=45,ymin=0,ymax=110,
+  xlabel={Temperatura de TH2 (\si{\celsius})},ylabel={Velocidad (duty, \%)},
+  ytick={0,25,50,75,100},xtick={15,20,...,45},grid=major,grid style={gris!20},
+  axis lines=left,tick label style={font=\sffamily\small},label style={font=\sffamily\small},
+  every axis plot/.append style={line width=1.8pt}]
+  \fill[sol!12] (axis cs:15,0) rectangle (axis cs:26,110);
+  \fill[rosa!10] (axis cs:40,0) rectangle (axis cs:45,110);
+  \addplot[morado,mark=*,mark size=2.6pt,mark indices={2,3,4}] coordinates {(15,30)(26,30)(32,70)(40,100)(45,100)};
+  \node[font=\sffamily\small\bfseries,anchor=south east] at (axis cs:25.6,32) {30\,\% a 26\,°C};
+  \node[font=\sffamily\small\bfseries,anchor=south east] at (axis cs:31.6,72) {70\,\% a 32\,°C};
+  \node[font=\sffamily\small\bfseries,anchor=south east] at (axis cs:39.6,102) {100\,\% a 40\,°C};
+  \node[font=\sffamily\scriptsize,text=gris,anchor=north west,align=left] at (axis cs:15.4,27) {mínimo: más abajo\\el motor se frena};
+  \node[font=\sffamily\scriptsize,text=gris,anchor=north,align=center] at (axis cs:42.5,95) {100\,\% si\\falla la\\sonda};
+\end{axis}
+\end{tikzpicture}
+\caption{Curva por omisión: abajo de 26\,°C el ventilador va al mínimo de 30\,\%; desde 40\,°C, al 100\,\%.}
+\label{fig:curva}
+\end{figure}
+
+\noindent Entre los cortes la velocidad sube en línea recta: a 29\,°C va al 50\,\% y a 36\,°C al 85\,\%. Los cortes se cambian desde el panel.
+
+\begin{itemize}
+  \item \textbf{Mínimo de 30\,\%:} por debajo el motor se frena; se midió en el laboratorio.
+  \item \textbf{Histéresis de 0,5\,°C al bajar}, para que la velocidad no oscile con cada décima de grado.
+  \item \textbf{Falla segura:} si la sonda de control no responde, el ventilador va al 100\,\%. Es mejor ventilar de más que cocer la fruta.
+  \item \textbf{Arranque:} al salir de 0\,\% da 1\,s al 100\,\% para vencer la inercia del motor.
+  \item \textbf{Desde el panel:} pausar (0\,\%), reanudar, mandar un pulso a una velocidad dada (nunca bajo el mínimo) y cambiar los cortes de la curva.
+  \item \textbf{Límites que no se cambian desde la web:} pulsos de 600\,s como máximo y 20\,min de ventilación por hora; los comandos caducan a los 120\,s; un watchdog reinicia la placa si se cuelga 60\,s.
+\end{itemize}
+
+%================ 6 ================
+\section{Panel web}
+El panel muestra qué hace el ventilador y por qué, y deja cambiar su curva sin tocar la placa. Las capturas de esta sección se tomaron del panel real con una placa simulada (datos de prueba).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/vivo.png}
+\caption{Vista En vivo de secador-2: la tarjeta del ventilador da la velocidad y el motivo, con el ventilador animado, la barra con la marca del mínimo y el aire fluyendo entre las sondas.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Control → Velocidad del ventilador:} los cortes de temperatura y velocidades de la curva, con una vista previa. Se validan igual que en el servidor (rangos y orden) antes de mandarlos a la placa.
+  \item \textbf{Pulso manual} con un campo de velocidad, limitado al mínimo de la placa, y un botón para pausar y reanudar el ventilador.
+  \item \textbf{En vivo:} la tarjeta del ventilador da la velocidad y el motivo («según la temperatura», «sin lectura de la sonda», «en pausa»). El dibujo gira más rápido con más velocidad y se queda quieto en pausa o si la placa deja de enviar, para no aparentar que gira.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{img/control-curva.png}
+\caption{Control → Velocidad del ventilador: los cortes de la curva se editan y se envían a la placa.}
+\end{figure}
+
+\subsection{Control del ventilador: error y voltaje}
+Apartado de En vivo, solo en secadores con PWM:
+\begin{itemize}
+  \item \textbf{Error de control:} diferencia entre la temperatura medida y una de referencia, en una tarjeta, en gráficas y como resumen RMS.
+  \item \textbf{Voltaje promedio en el ventilador}, calculado como duty por el voltaje de la fuente. Como la base no guarda el duty de cada lectura, se reconstruye con la misma curva e histéresis que la placa.
+  \item \textbf{Comprobación en vivo} del duty calculado contra el que reporta la placa.
+  \item Espacio para anotar lo medido con el multímetro, y un \textbf{diagnóstico}: si la curva (lazo abierto) basta o haría falta otro control.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/cv-tarjetas.png}
+\caption{Error contra la referencia, voltaje calculado y comprobación contra la placa.}
+\end{figure}
+
+\noindent El voltaje promedio se calcula así:
+\begin{equation}
+  \bar{V} = D \cdot V_{\text{fuente}}
+\end{equation}
+Con la fuente de 12\,V, al 30\,\% el ventilador recibe en promedio 3,6\,V, y al 100\,\% los 12\,V completos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{img/cv-calculo.png}
+\caption{Tabla de cálculo del voltaje por temperatura y comprobación en vivo del duty.}
+\end{figure}
+
+%================ 7 ================
+\section{Seguridad}
+Antes de desplegar se hicieron dos rondas de auditoría de acceso y seguridad. La última terminó sin hallazgos críticos ni altos. Lo que encontraron y cómo quedó:
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{LLL}
+\toprule
+\textbf{Hallazgo} & \textbf{Riesgo} & \textbf{Arreglo}\\
+\midrule
+Parámetros u horarios mal formados guardados en la placa & La placa se reiniciaba en bucle con el ventilador apagado & Ya no se aplican ni se restauran de la memoria\\
+Respuesta del servidor que no es un objeto, o comando sin tipo & Tumbaba el ciclo principal de la placa & Se ignora y la curva PWM va al 100\,\%\\
+Pulso manual por debajo del mínimo & El motor se frena sin ventilar & Nunca baja del mínimo, ni en la placa ni en el panel\\
+Un motivo con nombre \texttt{\_\_proto\_\_} & Dejaba la vista En vivo en blanco & Se busca solo entre los motivos conocidos\\
+Acceso a corridas y comandos de otro usuario (S1--S5) & Ver o afectar corridas ajenas & Cada consulta revisa el dueño y el secador\\
+\bottomrule
+\end{tabularx}
+\caption{Hallazgos de las auditorías y su arreglo.}
+\end{table}
+
+Las contraseñas de la placa (Wi-Fi y token) viven solo en la placa: las copias temporales se borraron de las computadoras y del servidor. La base de datos se respalda cifrada cada día, y también antes de cada despliegue.
+
+%================ 8 ================
+\section{Puesta en marcha y despliegue}
+El servidor corre en producción desde el 14 de diciembre y secador-2 quedó en línea el 15. Cada despliegue siguió el mismo orden: pruebas, respaldo de la base, nueva versión y revisión de salud, con la versión anterior lista para volver en un minuto.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+\textbf{Fecha} & \textbf{Qué se desplegó}\\
+\midrule
+15-dic, tarde & Apartado «Control del ventilador: error y voltaje»\\
+14-dic, noche & Ventilador animado, barra de velocidad y aire fluyendo en En vivo\\
+14-dic, tarde & Varios secadores, corridas propias y ventilador PWM (migración 0014)\\
+\bottomrule
+\end{tabularx}
+\caption{Despliegues a producción.}
+\end{table}
+
+\noindent Para poner en línea secador-2:
+\begin{enumerate}[label=\textbf{\color{morado}\arabic*.}]
+  \item Se dio de alta secador-2 en el servidor con su propio token.
+  \item Se cargó el firmware 1.8.0 y su configuración por USB con \texttt{mpremote}.
+  \item La placa se conectó a la red de 2,4\,GHz del laboratorio (el ESP32 no usa 5\,GHz).
+  \item La placa encuentra sola al servidor en la red local: el servidor anuncia su dirección cada pocos segundos con un mensaje firmado.
+  \item Se verificó en el panel que envía cada 10\,s y que reporta su configuración (PWM en el GPIO\,7, 25\,kHz, mínimo 30\,\%, sonda de control TH2).
+\end{enumerate}
+Para el equipo quedaron tres guías en el repositorio: la prueba de laboratorio del PWM, el alta de secador-2 y el paso a paso de la prueba del ventilador por temperatura.
+
+%================ 9 ================
+\section{Pruebas y validación}
+Cada parte del sistema tiene pruebas automáticas, y todas pasaron antes de cada despliegue.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lrL}
+\toprule
+\textbf{Parte} & \textbf{Pruebas} & \textbf{Qué cubren}\\
+\midrule
+Servidor (Python) & unas 1\,360 & Datos por secador, permisos, validación de la curva, telemetría y comandos\\
+Firmware (MicroPython) & unas 400 & Curva, histéresis, falla segura, límites de los pulsos, mensajes mal formados\\
+Panel web (React) & más de 370 & Vistas, textos del ventilador, animación detenida sin datos, error y voltaje\\
+\bottomrule
+\end{tabularx}
+\caption{Pruebas automáticas por parte del sistema.}
+\end{table}
+
+La curva del panel se prueba contra los mismos valores que la de la placa, para que lo que muestra la página coincida con lo que hace el ventilador.
+
+En el laboratorio se validaron el circuito y el mínimo de velocidad: por debajo del 30\,\% el ventilador se frena. En el panel se probó la vista En vivo con una placa simulada que subía y bajaba la temperatura, en celular y en computadora.
+
+\caja{Siguiente etapa de validación}{Con el sistema ya validado en laboratorio y en el panel, la siguiente etapa es la caracterización en el secador: registrar la respuesta de la velocidad a la temperatura de TH2 y contrastar el voltaje calculado con mediciones del multímetro (sección~\ref{sec:mejoras}).}
+
+%================ 10 ================
+\section{Problemas encontrados y cómo se resolvieron}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{LLL}
+\toprule
+\textbf{Problema} & \textbf{Causa} & \textbf{Solución}\\
+\midrule
+La sonda TH2 no leía en secador-2 & El ventilador estaba cableado al GPIO\,5, el pin de la sonda; la configuración lo espera en el GPIO\,7 & Se movieron los cables: ventilador al GPIO\,7 y sonda al GPIO\,5. TH2 volvió a leer y a controlar\\
+La estación Davis dejó de dar datos (15-dic, 8:31) & El receptor de radio USB de la Raspberry tuvo un falso contacto & Reconectar el receptor; el servicio lo reintenta solo cada minuto\\
+La placa no se conectaba al Wi-Fi & La red era de 5\,GHz y el ESP32 solo usa 2,4\,GHz & Se usó la red de 2,4\,GHz del mismo router\\
+El firewall de la escuela bloquea el dominio del servidor & Filtro de la red & Las placas entran por la red local, a un puerto propio del servidor\\
+En En vivo el ventilador PWM aparecía «Apagado» & El panel lo trataba como el relé de secador-1 & La tarjeta muestra el porcentaje y el motivo\\
+El diodo de rueda libre estaba dibujado al revés en la documentación & Error de dibujo & Se corrigió: cátodo hacia +12\,V\\
+\bottomrule
+\end{tabularx}
+\caption{Problemas y soluciones.}
+\end{table}
+
+%================ 11 ================
+\section{Mejoras futuras}\label{sec:mejoras}
+El sistema ya opera en producción con los dos secadores. Sobre esa base, estas son las líneas de mejora propuestas para las siguientes etapas:
+\begin{itemize}
+  \item \textbf{Caracterización térmica de secador-2:} calentar la sonda TH2 y registrar cada 10\,s cómo responde la velocidad del ventilador, para documentar la curva en condiciones reales.
+  \item \textbf{Contraste con instrumentos:} medir con el multímetro la fuente de 12\,V y el voltaje del ventilador y compararlos con el cálculo que ya hace el panel.
+  \item \textbf{Historial de velocidad:} guardar el duty en cada lectura para graficarlo directamente junto a la temperatura, sin reconstruirlo.
+  \item \textbf{Control más fino:} si los datos muestran un error estacionario relevante, añadir un término integral (control PI) sobre la curva actual.
+  \item \textbf{Estudio comparativo:} comparar una corrida de secador-1 (pulsos) contra una de secador-2 (velocidad variable) con la misma fruta, para medir cuál seca mejor y con menos energía.
+\end{itemize}
+
+\end{document}
