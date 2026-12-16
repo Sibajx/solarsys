@@ -32,6 +32,7 @@
   <a href="#-historia">Historia</a> ·
   <a href="#-documentos">Documentos</a> ·
   <a href="#-probarlo">Probarlo</a> ·
+  <a href="#-proyectos-relacionados">Relacionados</a> ·
   <a href="#-créditos">Créditos</a>
 </p>
 
@@ -293,6 +294,15 @@ npm test
 cd docs/latex
 tectonic -X compile reporte.tex
 ```
+
+---
+
+## 🔗 Proyectos relacionados
+
+| Repositorio | Qué es |
+|---|---|
+| 📡 **[davis-sdr-greenhouse-v2](https://github.com/Sibajx/davis-sdr-greenhouse-v2)** | El receptor de la estación Davis con radio SDR que le da a Solarsys el clima de afuera ([panel en vivo](https://davis.s-dev.win)) |
+| 📄 **[davis-sdr-greenhouse](https://github.com/Sibajx/davis-sdr-greenhouse)** | La versión 1.0 de ese receptor, la del artículo en *IJSAMI* (2026) |
 
 ---
 
